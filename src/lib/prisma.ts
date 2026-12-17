@@ -1,11 +1,24 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
+import { PrismaClient } from '../generated/prisma/client'
+import { readDatabaseConnection } from './database-config'
 
 declare global {
-  // eslint-disable-next-line vars-on-top, no-var
   var prisma: PrismaClient | undefined
 }
 
-const client = global.prisma || new PrismaClient()
-if (process.env.NODE_ENV !== 'production') global.prisma = client
+let client = global.prisma
 
-export default client
+// Only initialize the driver when an actual database operation is requested.
+// Refuse to fall back to the driver's environment/default connection.
+export function getPrisma(): PrismaClient {
+  if (client) return client
+  const { connectionString, managedPool } = readDatabaseConnection()
+  const adapter = new PrismaPg({
+    connectionString,
+    connectionTimeoutMillis: 5000,
+    ...(managedPool ? { max: 3, ssl: { rejectUnauthorized: true } } : {}),
+  })
+  client = new PrismaClient({ adapter })
+  if (process.env.NODE_ENV !== 'production') global.prisma = client
+  return client
+}

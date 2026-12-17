@@ -21,6 +21,13 @@ function localDateValue(value: string): string {
   return new Date(date.getTime() - offset).toISOString().slice(0, 10)
 }
 
+async function fetchTransactions(limit?: number, signal?: AbortSignal): Promise<Transaction[]> {
+  const response = await fetch('/api/transactions', { cache: 'no-store', signal })
+  if (!response.ok) throw new Error('Kunne ikke hente transaksjoner.')
+  const data: Transaction[] = await response.json()
+  return limit ? data.slice(0, limit) : data
+}
+
 export default function TransactionList({
   limit,
   refreshKey = 0,
@@ -42,12 +49,9 @@ export default function TransactionList({
 
   async function load() {
     setLoading(true)
-    setError('')
     try {
-      const response = await fetch('/api/transactions', { cache: 'no-store' })
-      if (!response.ok) throw new Error('Kunne ikke hente transaksjoner.')
-      const data: Transaction[] = await response.json()
-      setItems(limit ? data.slice(0, limit) : data)
+      setItems(await fetchTransactions(limit))
+      setError('')
     } catch {
       setError('Transaksjonene kunne ikke lastes. Prøv igjen.')
     } finally {
@@ -56,7 +60,21 @@ export default function TransactionList({
   }
 
   useEffect(() => {
-    void load()
+    const controller = new AbortController()
+    const { signal } = controller
+    void fetchTransactions(limit, signal)
+      .then((data) => {
+        if (signal.aborted) return
+        setItems(data)
+        setError('')
+      })
+      .catch(() => {
+        if (!signal.aborted) setError('Transaksjonene kunne ikke lastes. Prøv igjen.')
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
   }, [limit, refreshKey])
 
   const categories = useMemo(
