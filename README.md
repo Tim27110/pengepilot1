@@ -22,7 +22,7 @@ Bruk Node.js 24 (se `.nvmrc`), og en separat utviklingsdatabase uten ekte person
 
 Kjør `npm run typecheck`, `npm run lint`, `npm run build` og `npm test` før endringer godkjennes. CI bruker en separat, midlertidig PostgreSQL-database og kjører integrasjonstester med to syntetiske brukere, ekte databasesesjoner, eierskap, avvisning av uautoriserte operasjoner, utlogging og migreringskontroll. Integrasjonstestene er sperret mot eksterne databaser. Etter build kontrollerer CI den faktiske lokale HTTP-serveren både uten innloggingskonfigurasjon og med syntetiske, signerte databasesesjoner. Den utvidede HTTP-testen verifiserer eieravgrensning på server-renderte sider, transaksjonslagring etter omstart, avviste fremmede mutasjoner og utlogging. Den simulerer en HTTPS-proxy på loopback og kontakter ikke Google.
 
-Prisma 7 bruker `prisma.config.ts` for migrasjoner (kun `DIRECT_URL`) og PostgreSQL-driveren i appen (kun `DATABASE_URL`). Klienten genereres ved installasjons-/buildkontrollene og ligger ikke i Git.
+Prisma 7 bruker `prisma.config.ts` for migrasjoner (kun `DIRECT_URL`) og PostgreSQL-driveren i appen (normalt `DATABASE_URL`; ved Prisma Postgres-integrasjon i Preview brukes en kontrollert `DATABASE_URL_POOLED`). Klienten genereres ved installasjons-/buildkontrollene og ligger ikke i Git.
 
 Prisma 7.10.1 fikser deepmerge-ts-funnet, men låser fortsatt effect til en sårbar versjon. Den målrettede npm-overstyringen av `@prisma/config → effect` til 3.22.1 følger rettelsen for [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw). Fjern overstyringen først når Prisma selv bruker en rettet versjon og audit/testene består.
 
@@ -45,10 +45,11 @@ Ingen ekstern innlogging er konfigurert eller verifisert gjennom dette repo-opps
 
 ## Vercel og Prisma Postgres
 
-For et godkjent miljø med en separat Prisma Postgres-database, konfigurer disse miljøvariablene. Bruk det dedikerte Vercel-prosjektet `pengepilot-auth-pilot` under PP1, med Vercel Authentication påslått og kun Preview-miljø. Behold `pengepilot-visual-preview` atskilt og uten database eller OAuth. Ikke koble en eksisterende produksjonsdatabase til piloten. Kontroller i leverandørens dashboard at valgt testdatabase er separat og tom før første migrering, og at planen ikke oppgraderes til en betalt plan.
+For et godkjent miljø med en separat Prisma Postgres-database, bruk integrasjonens sensitive miljøvariabler. Bruk det dedikerte Vercel-prosjektet `pengepilot-auth-pilot` under PP1, med Vercel Authentication påslått og kun Preview-miljø. Behold `pengepilot-visual-preview` atskilt og uten database eller OAuth. Ikke koble en eksisterende produksjonsdatabase til piloten. Kontroller i leverandørens dashboard at valgt testdatabase er separat og tom før første migrering, og at planen ikke oppgraderes til en betalt plan.
 
-- `DATABASE_URL`: Prisma Postgres pooled/runtime-tilkoblingsstreng.
-- `DIRECT_URL`: direkte/non-pooled tilkoblingsstreng for migrasjoner.
+- `DATABASE_URL`: Prisma Postgres-integrasjonens direkte tilkoblingsstreng.
+- `DATABASE_URL_POOLED`: integrasjonens pool-baserte tilkoblingsstreng for apptrafikk i Preview. Appen sjekker at begge URL-ene er for samme PostgreSQL-bruker og databasenavn på de forventede Prisma-hostene, og avviser ugyldig konfigurasjon. Poolen er begrenset til tre tilkoblinger per klient.
+- `DIRECT_URL`: migreringens eksplisitte direkte tilkobling. I et kontrollert administrasjonsmiljø med Prisma-integrasjonen kan `DIRECT_URL` settes til integrasjonens direkte `DATABASE_URL` kun for migreringskommandoen. Lokalt og utenfor Preview brukes `DATABASE_URL` fortsatt som runtime-URL. Ikke kopier tilkoblingsverdier til chat eller Git.
 
 Bruk verdiene som integrasjonen gir; ikke legg dem i repoet. Kjør `npm run prisma:deploy` kun mot den avtalte databasen fra et kontrollert administrasjonsmiljø. Produksjonsmigrasjoner krever særskilt godkjenning og skal ikke kjøres i build-steget.
 
