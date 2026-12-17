@@ -117,3 +117,5 @@ a { color: inherit; }
 .auth-actions { display: grid; gap: 8px; }
 .auth-card .button { width: 100%; }
 .sign-out { min-height: 42px; padding: 8px 12px; }
+
+.preview-notice { margin-bottom: 20px; }

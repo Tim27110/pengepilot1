@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
 
+const visual = process.argv.includes('--visual-preview')
 const socket = createServer()
 await new Promise((resolve, reject) => {
   socket.once('error', reject)
@@ -18,6 +19,8 @@ const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'star
     ...process.env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1',
     DATABASE_URL: '', DIRECT_URL: '', BETTER_AUTH_SECRET: '', BETTER_AUTH_URL: '',
     GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '', PENGEPILOT_ALLOWED_EMAILS: '',
+    DATABASE_URL_POOLED: '', POSTGRES_URL: '', PRISMA_DATABASE_URL: '',
+    VERCEL_ENV: visual ? 'preview' : 'production', PENGEPILOT_VISUAL_PREVIEW: visual ? '1' : '',
   },
   stdio: ['ignore', 'pipe', 'pipe'],
 })
@@ -57,6 +60,15 @@ try {
   }
   assert.equal((await get('/api/auth/sign-in/social', { method: 'POST' })).status, 503)
   assert.equal((await get('/legacy/index.html')).status, 404)
+  const design = await get('/design-preview')
+  assert.equal(design.status, visual ? 200 : 404)
+  if (visual) {
+    const html = await design.text()
+    assert.match(html, /Alle beløp nedenfor er oppdiktede/)
+    assert.match(html, /Eksempelinntekt/)
+    assert.match(html, /Månedlig oversikt/)
+    assert.doesNotMatch(html, /Legg til transaksjon/)
+  }
   console.log('HTTP smoke test: all pages and transaction APIs reject unauthorized access; legacy is not served; missing auth config fails closed.')
 } catch (error) {
   console.error(output)

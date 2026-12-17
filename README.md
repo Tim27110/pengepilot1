@@ -55,3 +55,7 @@ Bruk verdiene som integrasjonen gir; ikke legg dem i repoet. Kjør `npm run pris
 ## Databasemodell
 
 `MockTransaction` beholder feltene og typene fra SQLite-utgaven. Beløp lagres som heltall i øre, datoer som PostgreSQL `TIMESTAMP(3)`, og ID-er som Prisma-genererte CUID-er.
+
+### Closed visual review (no database or OAuth)
+
+A separate, Vercel-protected preview deployment can show the real dashboard component with clearly labeled fictional examples at `/design-preview`. Set `PENGEPILOT_VISUAL_PREVIEW=1` in Preview only, on an isolated project with **no** database or OAuth environment variables. The route is disabled by default, rejects production and any database/auth configuration, and cannot call transaction APIs or store data. It is not a functional logged-in pilot. Never disable deployment protection or point this project at the production database.
