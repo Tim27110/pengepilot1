@@ -20,7 +20,7 @@ Bruk Node.js 24 (se `.nvmrc`), og en separat utviklingsdatabase uten ekte person
 
 `DATABASE_URL` og `DIRECT_URL` må peke til samme PostgreSQL-database. For lokale databaser kan begge normalt bruke samme tilkoblingsstreng.
 
-Kjør `npm run typecheck`, `npm run lint`, `npm run build` og `npm test` før endringer godkjennes. CI bruker en separat, midlertidig PostgreSQL-database og kjører integrasjonstester med to syntetiske brukere, ekte databasesesjoner, eierskap, avvisning av uautoriserte operasjoner, utlogging og migreringskontroll. Integrasjonstestene er sperret mot eksterne databaser. Etter build kontrollerer CI også den faktiske lokale HTTP-serveren uten innloggingskonfigurasjon.
+Kjør `npm run typecheck`, `npm run lint`, `npm run build` og `npm test` før endringer godkjennes. CI bruker en separat, midlertidig PostgreSQL-database og kjører integrasjonstester med to syntetiske brukere, ekte databasesesjoner, eierskap, avvisning av uautoriserte operasjoner, utlogging og migreringskontroll. Integrasjonstestene er sperret mot eksterne databaser. Etter build kontrollerer CI den faktiske lokale HTTP-serveren både uten innloggingskonfigurasjon og med syntetiske, signerte databasesesjoner. Den utvidede HTTP-testen verifiserer eieravgrensning på server-renderte sider, transaksjonslagring etter omstart, avviste fremmede mutasjoner og utlogging. Den simulerer en HTTPS-proxy på loopback og kontakter ikke Google.
 
 Prisma 7 bruker `prisma.config.ts` for migrasjoner (kun `DIRECT_URL`) og PostgreSQL-driveren i appen (kun `DATABASE_URL`). Klienten genereres ved installasjons-/buildkontrollene og ligger ikke i Git.
 
@@ -45,7 +45,7 @@ Ingen ekstern innlogging er konfigurert eller verifisert gjennom dette repo-opps
 
 ## Vercel og Prisma Postgres
 
-For et godkjent miljø med en separat Prisma Postgres-database, konfigurer disse miljøvariablene:
+For et godkjent miljø med en separat Prisma Postgres-database, konfigurer disse miljøvariablene. Bruk det dedikerte Vercel-prosjektet `pengepilot-auth-pilot` under PP1, med Vercel Authentication påslått og kun Preview-miljø. Behold `pengepilot-visual-preview` atskilt og uten database eller OAuth. Ikke koble en eksisterende produksjonsdatabase til piloten. Kontroller i leverandørens dashboard at valgt testdatabase er separat og tom før første migrering, og at planen ikke oppgraderes til en betalt plan.
 
 - `DATABASE_URL`: Prisma Postgres pooled/runtime-tilkoblingsstreng.
 - `DIRECT_URL`: direkte/non-pooled tilkoblingsstreng for migrasjoner.
