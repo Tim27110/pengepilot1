@@ -59,3 +59,7 @@ Bruk verdiene som integrasjonen gir; ikke legg dem i repoet. Kjør `npm run pris
 ### Closed visual review (no database or OAuth)
 
 A separate, Vercel-protected preview deployment can show the real dashboard component with clearly labeled fictional examples at `/design-preview`. Set `PENGEPILOT_VISUAL_PREVIEW=1` in Preview only, on an isolated project with **no** database or OAuth environment variables. The route is disabled by default, rejects production and any database/auth configuration, and cannot call transaction APIs or store data. It is not a functional logged-in pilot. Never disable deployment protection or point this project at the production database.
+
+### Visual direction
+
+The approved design direction is a warm off-white canvas, forest-green navigation and balance card, serif dashboard headlines, calm category colors, no decorative emoji, desktop sidebar and accessible mobile bottom menu. Charts use only calculated transaction totals; a clear example-data banner stays visible on the isolated review route. Budget and coach share their actual read-only views with the design review; the coach remains rule-based and savings goals/budget limits are not presented as saved when they are not implemented.

@@ -2,6 +2,8 @@ import Link from 'next/link'
 import React from 'react'
 import type { FinancialTransaction } from '../lib/financial-summary'
 import { formatNok } from '../lib/finance'
+import { MonthlyTrend, CategoryDonut } from './FinancialCharts'
+import { PilotIcon } from './AppShell'
 
 type MonthlyTotals = { income: number; expenses: number }
 type ExpenseCategory = { name: string; amount: number }
@@ -47,7 +49,6 @@ export default function DashboardView({ transactions, now, recentTransactions, p
     const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1)
     return { key: monthKey(date), label: monthLabel(date), ...monthlyTotals.get(monthKey(date)) ?? { income: 0, expenses: 0 } }
   })
-  const chartMax = Math.max(0, ...months.flatMap((month) => [month.income, month.expenses]))
   const categories: ExpenseCategory[] = Array.from(categoryTotals, ([name, amount]) => ({ name, amount }))
     .sort((a, b) => b.amount - a.amount)
   const largestCategory = categories[0]
@@ -70,39 +71,35 @@ export default function DashboardView({ transactions, now, recentTransactions, p
     <div className="dashboard">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">PERSONLIG ØKONOMI</p>
-          <h1>Oversikt</h1>
-          <p className="muted">{preview ? "Kun oppdiktede eksempeltransaksjoner." : "Basert på transaksjonene du har registrert."}</p>
+          <h1>Din økonomiske oversikt</h1>
+          <p className="muted">{preview ? "Kun oppdiktede eksempeltransaksjoner." : "Få oversikt over inntekter, utgifter og det du har til overs."}</p>
         </div>
         {!preview && <Link className="button" href="/transactions">Legg til transaksjon</Link>}
       </div>
 
-      <section className="summary-grid" aria-label="Økonomisk oversikt">
-        <article className="summary-card">
-          <span className="summary-label">Saldo totalt</span>
-          <strong className="summary-value">{formatNok(totalIncome - totalExpenses)}</strong>
-          <span className="summary-note">Inntekter minus utgifter, alle registrerte perioder</span>
+      <section className="summary-grid pilot-summary-grid" aria-label="Økonomisk oversikt">
+        <article className="summary-card pilot-income">
+          <span className="stat-icon"><PilotIcon icon="up"/></span>
+          <div><span className="summary-label">Inntekter denne måneden</span>
+          <strong className="summary-value">{formatNok(monthIncome)}</strong>
+          <span className="summary-note">Registrerte inntekter</span></div>
         </article>
-        <article className="summary-card">
-          <span className="summary-label">Inntekter denne måneden</span>
-          <strong className="summary-value positive">{formatNok(monthIncome)}</strong>
-          <span className="summary-note">Totalt registrert: {formatNok(totalIncome)}</span>
-        </article>
-        <article className="summary-card">
-          <span className="summary-label">Utgifter denne måneden</span>
+        <article className="summary-card pilot-expense">
+          <span className="stat-icon"><PilotIcon icon="down"/></span>
+          <div><span className="summary-label">Utgifter denne måneden</span>
           <strong className="summary-value">{formatNok(monthExpenses)}</strong>
-          <span className="summary-note">Totalt registrert: {formatNok(totalExpenses)}</span>
+          <span className="summary-note">Registrerte utgifter</span></div>
         </article>
-        <article className="summary-card">
-          <span className="summary-label">Til overs denne måneden</span>
-          <strong className={`summary-value ${monthIncome - monthExpenses >= 0 ? 'positive' : 'negative'}`}>
-            {formatNok(monthIncome - monthExpenses)}
-          </strong>
-          <span className="summary-note">Månedsinntekter minus månedsutgifter</span>
+        <article className="summary-card pilot-net">
+          <span className="stat-icon"><PilotIcon icon="wallet"/></span>
+          <div><span className="summary-label">Til overs denne måneden</span>
+          <strong className="summary-value">{formatNok(monthIncome - monthExpenses)}</strong>
+          <span className="summary-note">Inntekter minus utgifter · ikke banksaldo</span></div>
         </article>
       </section>
+      <p className="pilot-total-note">Netto alle registrerte perioder: <strong>{formatNok(totalIncome - totalExpenses)}</strong></p>
 
-      <section className="content-grid">
+      <section className="content-grid pilot-dashboard-grid">
         <article className="card panel">
           <div className="panel-heading">
             <div>
@@ -117,21 +114,7 @@ export default function DashboardView({ transactions, now, recentTransactions, p
           {transactions.length === 0 ? (
             <p className="empty-state">Registrer en transaksjon for å se månedsoversikten.</p>
           ) : (
-            <div className="monthly-chart" role="img" aria-label="Sammenligning av registrerte inntekter og utgifter per måned">
-              {months.map((month) => (
-                <div className="month-column" key={month.key}>
-                  <div className="bar-pair">
-                    <div className="bar-track" title={`Inntekter: ${formatNok(month.income)}`}>
-                      <div className="chart-bar income-bar" style={{ height: chartMax ? `${(month.income / chartMax) * 100}%` : '0%' }} />
-                    </div>
-                    <div className="bar-track" title={`Utgifter: ${formatNok(month.expenses)}`}>
-                      <div className="chart-bar expense-bar" style={{ height: chartMax ? `${(month.expenses / chartMax) * 100}%` : '0%' }} />
-                    </div>
-                  </div>
-                  <span className="month-label">{month.label}</span>
-                </div>
-              ))}
-            </div>
+            <MonthlyTrend months={months} />
           )}
         </article>
 
@@ -145,28 +128,16 @@ export default function DashboardView({ transactions, now, recentTransactions, p
           {categories.length === 0 ? (
             <p className="empty-state">Ingen utgifter registrert denne måneden.</p>
           ) : (
-            <div className="category-list">
-              {categories.map((category) => (
-                <div className="category-item" key={category.name}>
-                  <div className="category-heading">
-                    <span>{category.name}</span>
-                    <strong>{formatNok(category.amount)}</strong>
-                  </div>
-                  <div className="category-track" aria-label={`${category.name}: ${Math.round((category.amount / monthExpenses) * 100)} prosent`}>
-                    <div className="category-fill" style={{ width: `${(category.amount / monthExpenses) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
+            <CategoryDonut categories={categories} total={monthExpenses} />
           )}
         </article>
       </section>
 
       <section className="content-grid lower-grid">
-        <article className="card panel">
+        <article className="card panel pilot-insight">
           <div className="panel-heading">
             <div>
-              <h2>Enkle forslag</h2>
+              <h2>Din økonomiske innsikt</h2>
               <p className="muted">Regelbaserte observasjoner fra registrerte utgifter</p>
             </div>
           </div>

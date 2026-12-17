@@ -67,6 +67,12 @@ try {
     assert.match(html, /Alle beløp nedenfor er oppdiktede/)
     assert.match(html, /Eksempelinntekt/)
     assert.match(html, /Månedlig oversikt/)
+    assert.match(html, /Din økonomiske oversikt/)
+    for (const [path, label] of [['/design-preview?section=%2Ftransactions&type=expense','Eksempelhusleie'], ['/design-preview?section=%2Fbudget','Budsjett ikke satt'], ['/design-preview?section=%2Fcoach','Regelbasert']]) {
+      const page = await get(path)
+      assert.equal(page.status, 200, path)
+      assert.match(await page.text(), new RegExp(label, 'i'))
+    }
     assert.doesNotMatch(html, /Legg til transaksjon/)
   }
   console.log('HTTP smoke test: all pages and transaction APIs reject unauthorized access; legacy is not served; missing auth config fails closed.')
