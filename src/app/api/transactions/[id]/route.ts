@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server'
-import prisma from '../../../../lib/prisma'
+import { getPrisma } from '../../../../lib/prisma'
 import { z } from 'zod'
-import { Prisma } from '@prisma/client'
+import { Prisma } from '../../../../generated/prisma/client'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }){
   const { id } = await params
   try {
-    const tx = await prisma.mockTransaction.findUnique({ where: { id } })
+    const tx = await getPrisma().mockTransaction.findUnique({ where: { id } })
     if (!tx) return NextResponse.json({ error: 'Transaksjonen ble ikke funnet' }, { status: 404 })
     return NextResponse.json(tx)
   } catch (e) {
@@ -28,7 +28,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (parsed.date !== undefined) data.occurredAt = new Date(parsed.date)
 
     try {
-      const updated = await prisma.mockTransaction.update({ where: { id }, data })
+      const updated = await getPrisma().mockTransaction.update({ where: { id }, data })
       return NextResponse.json(updated)
     } catch (dbErr) {
       // Prisma throws a known error code for "Record to update not found." (P2025)
@@ -51,7 +51,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { id } = await params
   try {
     try {
-      await prisma.mockTransaction.delete({ where: { id } })
+      await getPrisma().mockTransaction.delete({ where: { id } })
       return NextResponse.json({ ok: true })
     } catch (dbErr) {
       if (dbErr instanceof Prisma.PrismaClientKnownRequestError && dbErr.code === 'P2025') {

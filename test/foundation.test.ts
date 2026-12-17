@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { categoryForType, formatNok } from '../src/lib/finance'
 import { monthTransactions, summarizeMonths, sumType, type FinancialTransaction } from '../src/lib/financial-summary'
 
-vi.mock('../src/lib/prisma', () => ({ default: {} }))
+vi.mock('../src/lib/prisma', () => ({ getPrisma: () => ({}) }))
 
 describe('transaction categories', () => {
   it('only offers the income category for income', () => {

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import React from 'react'
-import prisma from '../lib/prisma'
+import { getPrisma } from '../lib/prisma'
 import { formatNok } from '../lib/finance'
 import TransactionList from '../components/TransactionList'
 
@@ -18,7 +18,7 @@ function monthLabel(date: Date): string {
 }
 
 export default async function Page() {
-  const transactions = await prisma.mockTransaction.findMany({
+  const transactions = await getPrisma().mockTransaction.findMany({
     orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
   })
   const now = new Date()

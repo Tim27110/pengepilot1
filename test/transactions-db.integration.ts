@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { afterAll, describe, expect, it } from 'vitest'
 import { GET as list, POST } from '../src/app/api/transactions/route'
 import { GET, PATCH, DELETE } from '../src/app/api/transactions/[id]/route'
-import prisma from '../src/lib/prisma'
+import { getPrisma } from '../src/lib/prisma'
 
 // Never execute a database test against a hosted or production database.
 for (const name of ['DATABASE_URL', 'DIRECT_URL'] as const) {
@@ -18,7 +18,7 @@ for (const name of ['DATABASE_URL', 'DIRECT_URL'] as const) {
   ) throw new Error('Database integration tests require the isolated local pengepilot_test database.')
 }
 
-afterAll(async () => { await prisma.$disconnect() })
+afterAll(async () => { await getPrisma().$disconnect() })
 
 const request = (method: string, body?: unknown) => new Request('http://localhost/api/transactions', {
   method,
@@ -49,9 +49,11 @@ describe('manual transactions against isolated PostgreSQL', () => {
       expect((await retrieved.json()).amount).toBe(23456)
       expect((await DELETE(request('DELETE'), context)).status).toBe(200)
       expect((await GET(request('GET'), context)).status).toBe(404)
+      expect((await PATCH(request('PATCH', { amount: 999 }), context)).status).toBe(404)
+      expect((await DELETE(request('DELETE'), context)).status).toBe(404)
     } finally {
       // Only remove the record this test created (if an assertion interrupted the normal DELETE).
-      if (id) await prisma.mockTransaction.deleteMany({ where: { id, description } })
+      if (id) await getPrisma().mockTransaction.deleteMany({ where: { id, description } })
     }
   })
 })

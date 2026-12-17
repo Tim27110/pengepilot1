@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import prisma from '../../../lib/prisma'
+import { getPrisma } from '../../../lib/prisma'
 import { z } from 'zod'
 import { EXPENSE_CATEGORIES, INCOME_CATEGORY } from '../../../lib/finance'
 
@@ -21,7 +21,7 @@ const TxSchema = z.object({
 
 export async function GET() {
   try {
-    const list = await prisma.mockTransaction.findMany({
+    const list = await getPrisma().mockTransaction.findMany({
       orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
     })
     return NextResponse.json(list)
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   try {
     const parsed = TxSchema.parse(await request.json())
     const occurredAt = parsed.date ? new Date(`${parsed.date}T00:00:00`) : new Date()
-    const created = await prisma.mockTransaction.create({
+    const created = await getPrisma().mockTransaction.create({
       data: {
         description: parsed.description,
         amount: parsed.amount,

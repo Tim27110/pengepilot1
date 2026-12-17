@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { Prisma } from '@prisma/client'
+import { Prisma } from '../src/generated/prisma/client'
 import { GET, PATCH, DELETE } from '../src/app/api/transactions/[id]/route'
 import { POST } from '../src/app/api/transactions/route'
 
@@ -9,7 +9,7 @@ const mock = vi.hoisted(() => ({
   delete: vi.fn(),
   create: vi.fn(),
 }))
-vi.mock('../src/lib/prisma', () => ({ default: { mockTransaction: mock } }))
+vi.mock('../src/lib/prisma', () => ({ getPrisma: () => ({ mockTransaction: mock }) }))
 
 const id = 'test-id'
 const testTx = { id, description: 'Test', amount: 12345, type: 'expense', category: 'Mat', occurredAt: new Date(2026, 0, 1) }
@@ -45,7 +45,7 @@ describe('transaction endpoints (mock database)', () => {
     expect(mock.update).not.toHaveBeenCalled()
   })
   it('maps Prisma record-not-found to HTTP 404', async () => {
-    mock.delete.mockRejectedValue(new Prisma.PrismaClientKnownRequestError('Record missing', { code: 'P2025', clientVersion: '6.19.3' }))
+    mock.delete.mockRejectedValue(new Prisma.PrismaClientKnownRequestError('Record missing', { code: 'P2025', clientVersion: '7.10.1' }))
     const response = await DELETE(request('DELETE'), context())
     expect(response.status).toBe(404)
     expect(mock.delete).toHaveBeenCalledWith({ where: { id } })

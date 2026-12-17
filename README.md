@@ -16,11 +16,17 @@ Bruk Node.js 24 (se `.nvmrc`), og en separat utviklingsdatabase uten ekte person
    npx prisma migrate dev
    ```
 
-4. Start appen med `npm run dev`. Valgfri demodata kan legges inn med `npx prisma db seed`.
+4. Start appen med `npm run dev`. Valgfri demodata er kun tillatt i en lokal, separat utviklingsdatabase kalt `pengepilot_dev`. Kjør `npx prisma db seed` mot denne databasen; aldri mot en ekstern database.
 
 `DATABASE_URL` og `DIRECT_URL` må peke til samme PostgreSQL-database. For lokale databaser kan begge normalt bruke samme tilkoblingsstreng.
 
 Kjør `npm run typecheck`, `npm run lint`, `npm run build` og `npm test` før endringer godkjennes. CI bruker en separat, midlertidig PostgreSQL-database og kjører en integrasjonstest som oppretter, leser, redigerer og sletter sin egen testtransaksjon. Integrasjonstesten er sperret mot eksterne databaser.
+
+Prisma 7 bruker `prisma.config.ts` for migrasjoner (kun `DIRECT_URL`) og PostgreSQL-driveren i appen (kun `DATABASE_URL`). Klienten genereres ved installasjons-/buildkontrollene og ligger ikke i Git.
+
+Prisma 7.10.1 fikser deepmerge-ts-funnet, men låser fortsatt effect til en sårbar versjon. Den målrettede npm-overstyringen av `@prisma/config → effect` til 3.22.1 følger rettelsen for [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw). Fjern overstyringen først når Prisma selv bruker en rettet versjon og audit/testene består.
+
+CI kjører også `npm audit --audit-level=high`; funn med høy eller kritisk alvorlighetsgrad stopper godkjenning.
 
 ## Vercel og Prisma Postgres
 

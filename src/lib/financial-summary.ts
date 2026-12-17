@@ -1,4 +1,4 @@
-import prisma from './prisma'
+import { getPrisma } from './prisma'
 
 export type FinancialTransaction = {
   id: string
@@ -21,7 +21,7 @@ export function monthKey(date: Date): string {
 }
 
 export async function getFinancialTransactions(): Promise<FinancialTransaction[]> {
-  return prisma.mockTransaction.findMany({
+  return getPrisma().mockTransaction.findMany({
     orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
   })
 }
