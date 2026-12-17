@@ -1,6 +1,6 @@
 import React from 'react'
-import { formatNok } from '../../lib/finance'
-import { getFinancialTransactions, monthTransactions, sumType, summarizeMonths } from '../../lib/financial-summary'
+import { formatNok } from '../../../lib/finance'
+import { getFinancialTransactions, monthTransactions, sumType, summarizeMonths } from '../../../lib/financial-summary'
 
 export const dynamic = 'force-dynamic'
 

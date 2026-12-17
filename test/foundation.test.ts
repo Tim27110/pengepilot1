@@ -1,8 +1,25 @@
 import { describe, expect, it, vi } from 'vitest'
 import { categoryForType, formatNok } from '../src/lib/finance'
-import { monthTransactions, summarizeMonths, sumType, type FinancialTransaction } from '../src/lib/financial-summary'
+import { getFinancialTransactions, monthTransactions, summarizeMonths, sumType, type FinancialTransaction } from '../src/lib/financial-summary'
 
-vi.mock('../src/lib/prisma', () => ({ getPrisma: () => ({}) }))
+const mocks = vi.hoisted(() => ({ findMany: vi.fn(), requirePageUser: vi.fn() }))
+vi.mock('../src/lib/prisma', () => ({ getPrisma: () => ({ mockTransaction: { findMany: mocks.findMany } }) }))
+vi.mock('../src/lib/page-auth', () => ({ requirePageUser: mocks.requirePageUser }))
+
+describe('financial data loader used by dashboard, budget, analysis and coach', () => {
+  it('queries only the current verified account', async () => {
+    mocks.requirePageUser.mockResolvedValueOnce({ id: 'user-a' })
+    mocks.findMany.mockResolvedValueOnce([])
+    await getFinancialTransactions()
+    expect(mocks.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: 'user-a' } }))
+  })
+  it('does not query financial data if the page authorization fails', async () => {
+    mocks.findMany.mockClear()
+    mocks.requirePageUser.mockRejectedValueOnce(new Error('login required'))
+    await expect(getFinancialTransactions()).rejects.toThrow('login required')
+    expect(mocks.findMany).not.toHaveBeenCalled()
+  })
+})
 
 describe('transaction categories', () => {
   it('only offers the income category for income', () => {

@@ -1,5 +1,5 @@
 import React from 'react'
-import { formatNok } from '../../lib/finance'
+import { formatNok } from '../../../lib/finance'
 
 export default function GoalsPage() {
   return (

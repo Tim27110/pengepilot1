@@ -67,6 +67,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: HTTP authorization smoke test
+        run: node test/verify-http.mjs
+
       - name: Run tests
         run: npm test
 

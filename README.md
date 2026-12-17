@@ -16,11 +16,11 @@ Bruk Node.js 24 (se `.nvmrc`), og en separat utviklingsdatabase uten ekte person
    npx prisma migrate dev
    ```
 
-4. Start appen med `npm run dev`. Valgfri demodata er kun tillatt i en lokal, separat utviklingsdatabase kalt `pengepilot_dev`. Kjør `npx prisma db seed` mot denne databasen; aldri mot en ekstern database.
+4. Start appen med `npm run dev`. Valgfri demodata er kun tillatt i en lokal, separat utviklingsdatabase kalt `pengepilot_dev`. Sett `PENGEPILOT_DEMO_OWNER_EMAIL` til en eksisterende verifisert lokal testkonto før `npx prisma db seed`. Kjør aldri seed mot en ekstern database.
 
 `DATABASE_URL` og `DIRECT_URL` må peke til samme PostgreSQL-database. For lokale databaser kan begge normalt bruke samme tilkoblingsstreng.
 
-Kjør `npm run typecheck`, `npm run lint`, `npm run build` og `npm test` før endringer godkjennes. CI bruker en separat, midlertidig PostgreSQL-database og kjører en integrasjonstest som oppretter, leser, redigerer og sletter sin egen testtransaksjon. Integrasjonstesten er sperret mot eksterne databaser.
+Kjør `npm run typecheck`, `npm run lint`, `npm run build` og `npm test` før endringer godkjennes. CI bruker en separat, midlertidig PostgreSQL-database og kjører integrasjonstester med to syntetiske brukere, ekte databasesesjoner, eierskap, avvisning av uautoriserte operasjoner, utlogging og migreringskontroll. Integrasjonstestene er sperret mot eksterne databaser. Etter build kontrollerer CI også den faktiske lokale HTTP-serveren uten innloggingskonfigurasjon.
 
 Prisma 7 bruker `prisma.config.ts` for migrasjoner (kun `DIRECT_URL`) og PostgreSQL-driveren i appen (kun `DATABASE_URL`). Klienten genereres ved installasjons-/buildkontrollene og ligger ikke i Git.
 
@@ -28,9 +28,22 @@ Prisma 7.10.1 fikser deepmerge-ts-funnet, men låser fortsatt effect til en sår
 
 CI kjører også `npm audit --audit-level=high`; funn med høy eller kritisk alvorlighetsgrad stopper godkjenning.
 
-## Vercel og Prisma Postgres
+## Lukket innloggingspilot
 
-Appen mangler foreløpig autentisering og brukerisolasjon. Ikke publiser den med ekte økonomidata. Bruk kun tilgangsbeskyttet forhåndsvisning og testdata.
+Better Auth håndterer OAuth (Google) og databasesesjoner; appen lagrer ikke Google-passord. For å starte en **godkjent, tilgangsbeskyttet pilot** kreves en separat database, fullført migrering og følgende miljøvariabler i tillegg til databasevariablene:
+
+- `BETTER_AUTH_URL`: nøyaktig, godkjent HTTPS-opprinnelse til appen (stabil preview-adresse; HTTP kun lokalt i utvikling/test).
+- `BETTER_AUTH_SECRET`: unik, kryptografisk tilfeldig hemmelighet på minst 32 byte; generer utenfor Git og legg som sensitiv miljøvariabel.
+- `GOOGLE_CLIENT_ID` og `GOOGLE_CLIENT_SECRET`: opprett et OAuth Web-klientoppsett i Google Cloud Console. Registrer eksakt callback `<BETTER_AUTH_URL>/api/auth/callback/google`. Bruk kun identitetsskopene (openid, email, profile); ingen bank- eller Google-dataadgang.
+- `PENGEPILOT_ALLOWED_EMAILS`: kommaseparert liste over inviterte, verifiserte e-postadresser. Ingen jokertegn. Ikke commit private adresser.
+
+Manglende eller ugyldig konfigurasjon stenger innlogging og transaksjons-API. Innlogging er begrenset til inviterte testbrukere; ingen passordinnlogging eller selvbetjent kontokobling. Sesjoner kontrolleres mot databasen ved hver dataforespørsel, og utlogging tilbakekaller sesjonen. Mutasjoner krever eksakt samme Origin. Alle transaksjonsspørringer, inkludert oversikt, budsjett, analyse og coach, avgrenses til eieren fra den verifiserte sesjonen.
+
+Migrasjonen bevarer eksisterende rader uten eier med `userId = NULL`. De er ikke synlige for noen appbruker og tilordnes aldri automatisk. PostgreSQL avviser nye rader uten eier. Eventuell senere gjenoppretting av historiske data må godkjennes særskilt. Den gamle legacy-filen beholdes uendret i Git, men er sperret på den nye appens opprinnelse for å unngå deling av gamle localStorage-data.
+
+Ingen ekstern innlogging er konfigurert eller verifisert gjennom dette repo-oppsettet alene. Ikke publiser appen for ekte økonomidata ennå. Bruk kun en tilgangsbeskyttet forhåndsvisning og testdata; bekreft OAuth-rundtur, miljøvariabler, faktisk hosting, databehandling og sikkerhet før en bredere lansering.
+
+## Vercel og Prisma Postgres
 
 For et godkjent miljø med en separat Prisma Postgres-database, konfigurer disse miljøvariablene:
 

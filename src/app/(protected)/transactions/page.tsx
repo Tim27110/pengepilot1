@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useState } from 'react'
-import TransactionForm from '../../components/TransactionForm'
-import TransactionList from '../../components/TransactionList'
+import TransactionForm from '../../../components/TransactionForm'
+import TransactionList from '../../../components/TransactionList'
 
 export default function TransactionsPage() {
   const [refreshKey, setRefreshKey] = useState(0)

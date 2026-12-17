@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import React from 'react'
-import { getPrisma } from '../lib/prisma'
-import { formatNok } from '../lib/finance'
-import TransactionList from '../components/TransactionList'
+import { getFinancialTransactions } from '../../lib/financial-summary'
+import { formatNok } from '../../lib/finance'
+import TransactionList from '../../components/TransactionList'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,9 +18,7 @@ function monthLabel(date: Date): string {
 }
 
 export default async function Page() {
-  const transactions = await getPrisma().mockTransaction.findMany({
-    orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
-  })
+  const transactions = await getFinancialTransactions()
   const now = new Date()
   const currentMonthKey = monthKey(now)
   const currentMonth = transactions.filter((item) => monthKey(item.occurredAt) === currentMonthKey)

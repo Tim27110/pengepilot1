@@ -110,3 +110,10 @@ a { color: inherit; }
 @media (max-width: 800px) { .app { padding: 18px 18px 24px; } .nav { margin-bottom: 24px; } .nav a { padding-inline: 10px; } .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .app { padding: 14px 14px 22px; } .top { margin-bottom: 12px; } .header-note { font-size: 10px; } .nav { margin: 0 -14px 22px; padding: 0 8px; } .nav a { padding: 12px 9px; font-size: 11px; } .page-heading { align-items: flex-start; margin-bottom: 18px; } .page-heading h1 { font-size: 29px; } .summary-grid, .budget-summary { gap: 8px; } .summary-card { min-height: 108px; padding: 13px; } .summary-value { font-size: 19px; } .content-grid { grid-template-columns: 1fr; gap: 12px; } .panel { padding: 16px; } .panel-heading { flex-direction: column; } .chart-legend { gap: 8px; } .goal-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .settings-grid { grid-template-columns: 1fr; } .settings-card { min-height: 96px; } .transaction-edit-form { grid-template-columns: 1fr; } .edit-actions { grid-column: auto; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+.auth-shell { min-height: 100svh; display: grid; align-items: center; justify-items: center; padding: 24px; }
+.auth-card { width: min(100%, 420px); display: grid; gap: 18px; padding: 28px; }
+.auth-card h1, .auth-card p { margin: 0; }
+.auth-actions { display: grid; gap: 8px; }
+.auth-card .button { width: 100%; }
+.sign-out { min-height: 42px; padding: 8px 12px; }

@@ -13,9 +13,13 @@ if (process.env.NODE_ENV === 'production'
 
 const prisma = getPrisma()
 try {
+  const email = process.env.PENGEPILOT_DEMO_OWNER_EMAIL
+  if (!email) throw new Error('Specify an existing local demo account with PENGEPILOT_DEMO_OWNER_EMAIL.')
+  const owner = await prisma.user.findUnique({ where: { email: email.toLowerCase() } })
+  if (!owner?.emailVerified) throw new Error('A verified local demo account is required.')
   await prisma.mockTransaction.createMany({ data: [
-    { description: 'Lønn', amount: 2500000, type: 'income', category: 'Inntekt', occurredAt: new Date('2026-09-01') },
-    { description: 'Husleie', amount: 850000, type: 'expense', category: 'Bolig', occurredAt: new Date('2026-09-01') },
+    { userId: owner.id, description: 'Lønn', amount: 2500000, type: 'income', category: 'Inntekt', occurredAt: new Date('2026-09-01') },
+    { userId: owner.id, description: 'Husleie', amount: 850000, type: 'expense', category: 'Bolig', occurredAt: new Date('2026-09-01') },
   ] })
   console.log('Seed ferdig')
 } finally {

@@ -1,4 +1,6 @@
 import { getPrisma } from './prisma'
+import { requirePageUser } from './page-auth'
+import { transactionSelect } from './transaction-validation'
 
 export type FinancialTransaction = {
   id: string
@@ -21,7 +23,10 @@ export function monthKey(date: Date): string {
 }
 
 export async function getFinancialTransactions(): Promise<FinancialTransaction[]> {
+  const { id } = await requirePageUser()
   return getPrisma().mockTransaction.findMany({
+    where: { userId: id },
+    select: transactionSelect,
     orderBy: [{ occurredAt: 'desc' }, { createdAt: 'desc' }],
   })
 }
