@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 import prisma from '../lib/prisma'
 import { formatNok } from '../lib/finance'
@@ -75,7 +76,7 @@ export default async function Page() {
           <h1>Oversikt</h1>
           <p className="muted">Basert på transaksjonene du har registrert.</p>
         </div>
-        <a className="button" href="/transactions">Legg til transaksjon</a>
+        <Link className="button" href="/transactions">Legg til transaksjon</Link>
       </div>
 
       <section className="summary-grid" aria-label="Økonomisk oversikt">
@@ -187,7 +188,7 @@ export default async function Page() {
               <h2>Siste transaksjoner</h2>
               <p className="muted">De nyeste registreringene</p>
             </div>
-            <a className="text-link" href="/transactions">Se alle</a>
+            <Link className="text-link" href="/transactions">Se alle</Link>
           </div>
           <TransactionList limit={6} />
         </article>

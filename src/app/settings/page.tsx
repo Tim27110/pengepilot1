@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 import React from 'react'
 
 const sections = [
@@ -20,10 +22,10 @@ export default function SettingsPage() {
       </header>
       <div className="settings-grid">
         {sections.map((section) => (
-          <a className="card settings-card" href={section.href} key={section.href}>
+          <Link className="card settings-card" href={section.href} key={section.href}>
             <span className="settings-card-mark" aria-hidden="true">›</span>
             <h2>{section.title}</h2><p className="muted">{section.description}</p>
-          </a>
+          </Link>
         ))}
       </div>
       <p className="disclaimer">Innstillinger som krever lagring blir aktivert etter hvert som tilhørende funksjoner bygges.</p>

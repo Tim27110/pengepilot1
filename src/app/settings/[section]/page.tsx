@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import React from 'react'
 import { notFound } from 'next/navigation'
 
@@ -11,12 +12,13 @@ const sections: Record<string, { title: string; description: string; status: str
   about: { title: 'Om PengePilot', description: 'Produktinformasjon og versjon.', status: 'PengePilot bygges videre på Next.js, Prisma og PostgreSQL. Denne versjonen bruker manuelle transaksjonsregistreringer.' },
 }
 
-export default function SettingsSectionPage({ params }: { params: { section: string } }) {
-  const section = sections[params.section]
+export default async function SettingsSectionPage({ params }: { params: Promise<{ section: string }> }) {
+  const { section: sectionId } = await params
+  const section = sections[sectionId]
   if (!section) notFound()
   return (
     <div className="product-page narrow-page">
-      <a className="text-link back-link" href="/settings">← Alle innstillinger</a>
+      <Link className="text-link back-link" href="/settings">← Alle innstillinger</Link>
       <header className="page-heading"><div><p className="eyebrow">INNSTILLINGER</p><h1>{section.title}</h1><p className="muted">{section.description}</p></div></header>
       <section className="card panel status-panel"><h2>Status</h2><p>{section.status}</p></section>
     </div>

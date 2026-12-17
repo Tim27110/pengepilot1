@@ -4,28 +4,34 @@ Next.js app med Prisma ORM og PostgreSQL for transaksjonslagring.
 
 ## Lokal utvikling
 
+Bruk Node.js 24 (se `.nvmrc`), og en separat utviklingsdatabase uten ekte personopplysninger.
+
 1. Opprett en PostgreSQL-database lokalt eller bruk en PostgreSQL-hostet utviklingsdatabase.
 2. Kopier `.env.example` til `.env` og sett `DATABASE_URL` til databasens runtime/pool-tilkobling og `DIRECT_URL` til dens direkte tilkobling. Ikke commit `.env` eller legg credentials i kildekoden.
 3. Installer avhengigheter og opprett databaseskjemaet:
 
    ```sh
-   npm install
+   npm ci
    npx prisma generate
    npx prisma migrate dev
    ```
 
-4. Start appen med `npm run dev`. Valgfri demodata kan legges inn med `npm run prisma:seed`.
+4. Start appen med `npm run dev`. Valgfri demodata kan legges inn med `npx prisma db seed`.
 
 `DATABASE_URL` og `DIRECT_URL` må peke til samme PostgreSQL-database. For lokale databaser kan begge normalt bruke samme tilkoblingsstreng.
 
+Kjør `npm run typecheck`, `npm run lint`, `npm run build` og `npm test` før endringer godkjennes. CI bruker en separat, midlertidig PostgreSQL-database og kjører en integrasjonstest som oppretter, leser, redigerer og sletter sin egen testtransaksjon. Integrasjonstesten er sperret mot eksterne databaser.
+
 ## Vercel og Prisma Postgres
 
-Opprett/tilknytt en Prisma Postgres-database via Vercel Marketplace, og konfigurer miljøvariablene for Vercel-prosjektet:
+Appen mangler foreløpig autentisering og brukerisolasjon. Ikke publiser den med ekte økonomidata. Bruk kun tilgangsbeskyttet forhåndsvisning og testdata.
+
+For et godkjent miljø med en separat Prisma Postgres-database, konfigurer disse miljøvariablene:
 
 - `DATABASE_URL`: Prisma Postgres pooled/runtime-tilkoblingsstreng.
 - `DIRECT_URL`: direkte/non-pooled tilkoblingsstreng for migrasjoner.
 
-Bruk verdiene som integrasjonen gir; ikke legg dem i repoet. Kjør `npm run prisma:deploy` mot produksjonsdatabasen før appen tar i bruk nye skjemaendringer. Kommandoen kan kjøres fra et sikkert deploy-/administrasjonsmiljø med begge variablene satt. Ikke kjør produksjonsmigrasjoner i build-steget.
+Bruk verdiene som integrasjonen gir; ikke legg dem i repoet. Kjør `npm run prisma:deploy` kun mot den avtalte databasen fra et kontrollert administrasjonsmiljø. Produksjonsmigrasjoner krever særskilt godkjenning og skal ikke kjøres i build-steget.
 
 ## Databasemodell
 
